@@ -1,7 +1,12 @@
+
 package com.example.animations
 
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.runtime.Composable
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -17,25 +22,47 @@ fun AppNavigation(
     NavHost(
         navController = navController,
         startDestination = "list",
-        // TODO 6: Implementirati tranziciju unaprijed i unazad prilikom promjene zaslona.
-        enterTransition = { EnterTransition.None},
-        exitTransition = { ExitTransition.None },
-        popEnterTransition = { EnterTransition.None },
-        popExitTransition = { ExitTransition.None }
+
+        enterTransition = {
+            slideInHorizontally { it } + fadeIn()
+        },
+
+        exitTransition = {
+            slideOutHorizontally { -it / 4 } + fadeOut()
+        },
+
+        popEnterTransition = {
+            slideInHorizontally { -it / 4 } + fadeIn()
+        },
+
+        popExitTransition = {
+            slideOutHorizontally { it } + fadeOut()
+        }
     ) {
         composable("list") {
             TaskListScreen(
-                onTaskClick = { task -> navController.navigate("details/${task.id}") },
+                onTaskClick = { task ->
+                    navController.navigate("details/${task.id}")
+                },
                 darkTheme = darkTheme,
                 onToggleTheme = onToggleTheme
             )
         }
+
         composable("details/{taskId}") { entry ->
-            val id = entry.arguments?.getString("taskId")?.toIntOrNull()
+            val id = entry.arguments
+                ?.getString("taskId")
+                ?.toIntOrNull()
+
             val task = allTasks.firstOrNull { it.id == id }
 
             if (task != null) {
-                TaskDetailsScreen(task = task, onBack = { navController.popBackStack() })
+                TaskDetailsScreen(
+                    task = task,
+                    onBack = {
+                        navController.popBackStack()
+                    }
+                )
             }
         }
     }
